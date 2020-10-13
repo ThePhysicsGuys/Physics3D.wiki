@@ -41,10 +41,10 @@ These types are meant to be persistent, usually allocated on the heap, and often
 
 #### World Structure
 Found in [physics](../tree/master/physics)
-- `Part`: A part in the world, a single block which can move around and interact with others. This is also the primary point of extention for users of the physics library. 
+- `Part`: A part in the world, a single block which can move around and interact with others. A Part has a Shape, a GlobalCFrame representing it's location, and various properties such as density, friction, and bouncyness. This is also the primary point of extention for users of the physics library. 
 - `RigidBody`: Represents a collection of parts connected together through unmoving attachments, basically a group of parts that are glued together. 
 - `MotorizedPhysical`: Represents a group of RigidBodies that are connected together using Hard Constraints
-- `World`: Contains everything. Parts are split up into Layers, between which various update and colission rules can be specified. 
+- `World`: Contains everything. Parts are split up into Layers, between which various update and colission rules can be specified. Can also be extended by the user in conjunction with their extention to Part. 
 - `WorldLayer`: A single layer in the world. Contains a BoundsTree to store the parts in that layer. Usually there will be one object layer for all moving objects, which is updated every tick, and one terrain layer, which is optimized once, but does not change during world updates. 
 
 #### Constraints
