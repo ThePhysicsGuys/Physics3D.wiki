@@ -4,7 +4,7 @@ Most of the Value Types are contained in the [physics/math](../tree/master/physi
 #### Basic building blocks
 - `Vec2`, `Vec3`, `Vec4`, `Vec2f`, `Vec3f`, `Vec4f`, `Vector`: vectors
 - `Mat2`, `Mat3`, `Mat4`, `Mat2f`, `Mat3f`, `Mat4f`, `Matrix`: matrices
-- `Quaternion`: quaternions
+- `Quat4`, `Quat4f`, `Quaternion`: quaternions
 - `Rotation`: implemented as a rotation matrix (though we do have a quaternion implementation as well)
 - `CFrame`: 'Coordinate Frames' represent a position and rotation in space. Used for transforming from one coordinate system to another. For example: Location and orientation of pistons and motors, or relative positions of attached parts. 
 - `BoundingBox`: an axis-aligned box, defined by a minimum xyz Vec3, and a maximum xyz Vec3
@@ -16,8 +16,8 @@ Most of the Value Types are contained in the [physics/math](../tree/master/physi
 - `Bounds`: World-space BoundingBox; defines an axis-aligned box in the world, is defined by a minimum xyz Position, and a maximum xyz Position
 
 #### Motion and Taylor types: 
-- `Taylor`: represents derivatives, used in Motion. eg velocity -> acceleration -> jerk
-- `FullTaylor`: represents a value and it's derivatives, eg position -> velocity -> acceleration -> jerk
+- `Taylor`: represents derivatives, used in Motion. eg velocity -> acceleration -> [jerk](https://en.wikipedia.org/wiki/Jerk_(physics))
+- `FullTaylor`: represents a value and it's derivatives, eg position -> velocity -> acceleration -> [jerk](https://en.wikipedia.org/wiki/Jerk_(physics))
 - `Motion` and it's components `TranslationalMotion` and `RotationalMotion`: Represent velocity, angular velocity, acceleration, angular acceleration. Contains a Taylor. 
 - `RelativeMotion`: Describes a relative motion at an offset. Contains a CFrame describing the current offset, and a Motion describing the change of that offset. For example, the current state of a piston can be represented as a RelativeMotion. The CFrame is the relative offset, the Motion is the current velocity and acceleration of the piston. 
 
