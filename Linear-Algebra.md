@@ -50,6 +50,7 @@ Vector<int, 7> v7 = Vector<int, 7>::full(5); // creates a vector of size 7 with 
 `Vector * Scalar` Multiply vector by a scalar  
 `Vector / Scalar` Divide vector by a scalar  
 
+### Standalone functions
 
 
 ```c++
