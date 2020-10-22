@@ -51,6 +51,15 @@ Vector<int, 7> v7 = Vector<int, 7>::full(5); // creates a vector of size 7 with 
 `Vector / Scalar` Divide vector by a scalar  
 
 ### Standalone functions
+`T length(Vector<T,N> v)` returns the length of the given vector  
+`T lengthSquared(Vector<T,N> v)` returns the squared length of the vector, useful for reducing square roots  
+`Vector<T,N> normalize(Vector<T,N> v)` returns a vector in the same direction as the given vector, but with length 1  
+`Vector<T,N> withLength(Vector<T,N> v, T length)` like `normalize`, but returns a vector with the requested length  
+`Vector<T,N> maxLength(Vector<T,N> v, T maxLength)` if the given vector has `length(v) > maxLength` then returns `withLength(v, maxLength)` else return `v`  
+`Vector<T,N> minLength(Vector<T,N> v, T minLength)` if the given vector has `length(v) < maxLength` then returns `withLength(v, maxLength)` else return `v`  
+`T angleBetween(Vector<T,N> a, Vector<T,N> b)` returns the angle between the two given vectors, computed using `acos(normalize(first) * normalize(second))`  
+`Vector<T,N> bisect(Vector<T,N> a, Vector<T,N> b)` returns a vector that is the bisection of the two given vectors, with unspecified length. Such that `angleBetween(a,bisect(a,b)) == angleBetween(b,bisect(a,b))`  
+`Vector<T,N1+N2> join(Vector<T,N1> a, Vector<T,N2> b)` joins the two given vectors into one larger vector  
 
 
 ```c++
