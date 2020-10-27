@@ -76,10 +76,79 @@ Name name = registry.getOr<Name>(entity, "Che Guevara");
 ```
 
 ## Utility functions
+Some general purpose functions.
 ```c++
 // Returns whether the given entity exists in the registry.
 bool exists = registry.contains(entity);
 
 // Returns whether the given entity has a `Name` component.
 bool hasName = registry.has<Name>(entity);
+```
+
+## Parent & Children
+The registry has a parenting system built in. Internal, entities are stored as a number containing both the parent and the entity identifier. This way, entities have direct access to their parent. The following functions are used for this purpose, they are available for both `entity_type` and `representation_type` entities:
+```c++
+// Returns the parent of the entity. 
+auto parent = registry.getParent(entity);
+
+// Returns the entity identifier of the entity. In case of an `entity_type`, this function is the identity function.
+auto self = registry.getSelf(entity);
+
+// Sets the parent of the entity to the given identifier. Returns whether the action was successful.
+bool success = registry.setParent(entity, parent);
+
+// This returns an iterator which iterates over all entities, and skips every entity whose parent is not equal to the entity.
+auto iterator = registry.getChildren(entity);
+```
+
+## Views
+Views are iterators over the entities or components. Views can contain filters, transformations or just be plain iterators. The previously mentioned `getChildren` method actually returns a view.
+
+### General purpose views
+```c++
+// This filter taken an iterator of the datatype you want to iterate over, in this case the set of entities. This filter only allows entities whose parent is not equal to 0, ie. every entity who has a parent.
+auto parentFilter = [&registry] (const Registry64::entity_set_iterator& iterator) { 
+  return registry.getParent(*iterator) != 0;
+};
+
+// A view iterator over the non-leaf entities.
+auto view = registry.filter(parentFilter);
+
+// This transform is called when the view iterator is dereferenced and transforms the iterator of the datatype you want to iterate over, into a type of your choice. This transform returns the parent of the entity you are iterating over.
+auto parentTransform = [&registry] (const Registry64::entity_set_iterator& iterator) {
+  return registry.getParent(*iterator);
+};
+
+// Iterates over every entity and returns its parent when dereferencing the iterator.
+auto view = registry.transform(parentTransform);
+auto parent = *view.begin();
+
+// These two concepts can also be used together. This view iterates over every entity who is a parent.
+auto view = registry.filter_transform(parentFilter, parentTransform);
+```
+
+### Dedicated views
+The logic of these types of view are already implemented in the registry.
+```c++
+// This view iterates over all entities containing both a `Name`, `Material` and a `Mesh` component.
+auto entities = registry.view<Name, Material, Mesh>(entity);
+```
+
+This is actually just syntactic sugar for the following syntax. 
+```c++
+auto entities = registry.view<conjunction<Name, Material, Mesh>>();
+```
+
+Here we call `conjunction` the view type. The reason for this is that there will be more complex view types in the future like `disjunction` or `exclusive`. Every view type has a dedicated `get` function which is optimized for that view type. For example, for the `conjunction` view type, it is already known that the currently iterated entity already exists, and that the entity has every component in the view type. Therefore we can skip safety checks resulting in double the performance.
+```c++
+auto entities = registry.view<Name, Material, Mesh>();
+for (auto e : entities) 
+  Ref<Name> name = view.get<Name>(e);
+```
+
+// Like previously mentioned:
+auto children = registry.getChildren(entity);
+
+// This view iterates over all components of a given entity. Dereferencing the iterator results in a pair containing the component index and a `Ref` to a `RefCountable`. Casting from a `Ref<RefCountable>`to the desired component is done using an `intrusive_cast`.
+auto componentIterator = getComponents(entity);
 ```
