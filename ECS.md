@@ -28,7 +28,8 @@ Registry<std::uint64_t> registry;
 Registry64 registry;
 ```
 
-## Creating and destroying entities
+## Entities
+### Creating and destroying entities
 The registry is used to create and destroy entities:
 ```c++
 // Creates an entity with zero components and no parent. Returns the identifier of the created entity.
@@ -44,48 +45,7 @@ auto parent = registry.create();
 auto child = registry.create(parent);
 ```
 
-## Components
-Components are used to add state or behaviour to entities. Every component has a unique identifier of type `components_type` within the registry. Every component needs to extend the [`RefCountable`]("") struct. This is because instead of storing a raw component pointer, the registry stores an [`intrusive_ptr`](""). This behaves the same as a `shared_ptr` but avoids the necessity of storing (and copying or moving) the reference count in the `shared_ptr` object. The `intrusive_ptr` is also alias `Ref` for simplicity.
-
-## Creating and removing components
-Components are added using functions similar to `emplace_back` of `std::vector`. Removal of components only happens if the reference count reaches zero.
-```c++
-struct Name : RefCountable {
-  std::string name;
-  Name(const std::string& name) : name(name) {}
-}
-
-// Creates a new component of type `Name` using the supplied parameters and adds it to the entity
-Ref<Name> component = registry.add<Name>(entity, "Leonardo da Vinci");
-
-// Removes the component of type `Name` from the given entity, returns whether the erasure was successful
-bool removed = registry.remove<Name>(entity);
-```
-
-## Getting components
-There are multiple ways to get components, this are ways to get a single component:
-```c++
-// Gets a `Ref` of the `Name` component of the entity.
-Ref<Name> name = registry.get<Name>(entity);
-
-// Gets a `Ref` of the `Name` component of the entity. If no such component is found, a new one is created and returned.
-Ref<Name> name = registy.getOrAdd<Name>(entity, "Vincent van Gogh");
-
-// Gets a **copy** of the `Name` component of the entity. If no such component is found, the default value is returned instead.
-Name name = registry.getOr<Name>(entity, "Che Guevara");
-```
-
-## Utility functions
-Some general purpose functions.
-```c++
-// Returns whether the given entity exists in the registry.
-bool exists = registry.contains(entity);
-
-// Returns whether the given entity has a `Name` component.
-bool hasName = registry.has<Name>(entity);
-```
-
-## Parent & Children
+### Parent & Children
 The registry has a parenting system built in. Internal, entities are stored as a number containing both the parent and the entity identifier. This way, entities have direct access to their parent. The following functions are used for this purpose, they are available for both `entity_type` and `representation_type` entities:
 ```c++
 // Returns the parent of the entity. 
@@ -101,9 +61,72 @@ bool success = registry.setParent(entity, parent);
 auto iterator = registry.getChildren(entity);
 ```
 
-## Views
-Views are iterators over the entities or components. Views can contain filters, transformations or just be plain iterators. The previously mentioned `getChildren` method actually returns a view.
+## Components
+Components are used to add state or behaviour to entities. Every component has a unique identifier of type `components_type` within the registry. Every component needs to extend the [`RefCountable`]("") struct. This is because instead of storing a raw component pointer, the registry stores an [`intrusive_ptr`](""). This behaves the same as a `shared_ptr` but avoids the necessity of storing (and copying or moving) the reference count in the `shared_ptr` object. The `intrusive_ptr` is also alias `Ref` for simplicity.
 
+### Creating and removing components
+Components are added using functions similar to `emplace_back` of `std::vector`. Removal of components only happens if the reference count reaches zero.
+```c++
+struct Name : RefCountable {
+  std::string name;
+  Name(const std::string& name) : name(name) {}
+}
+
+// Creates a new component of type `Name` using the supplied parameters and adds it to the entity
+Ref<Name> component = registry.add<Name>(entity, "Leonardo da Vinci");
+
+// Removes the component of type `Name` from the given entity, returns whether the erasure was successful
+bool removed = registry.remove<Name>(entity);
+```
+
+### Getting components
+There are multiple ways to get components, this are ways to get a single component:
+```c++
+// Gets a `Ref` of the `Name` component of the entity.
+Ref<Name> name = registry.get<Name>(entity);
+
+// Gets a `Ref` of the `Name` component of the entity. If no such component is found, a new one is created and returned.
+Ref<Name> name = registy.getOrAdd<Name>(entity, "Vincent van Gogh");
+
+// Gets a **copy** of the `Name` component of the entity. If no such component is found, the default value is returned instead.
+Name name = registry.getOr<Name>(entity, "Che Guevara");
+```
+
+### Component idices
+Every component has a unique identifier which is used to internally index datastructures. The following functions are used to get this index and the name of the component corresponding to that index
+```c++
+// Returns the index of the `Name` component.
+component_type index = registry.getComponentIndex<Name>();
+
+// Returns a string view of the name of the given component
+std::string_view name = registry.getComponentName(index);
+
+// Or equivalent
+std::string_view name = registry.getComponentName<Name>();
+```
+
+Component identifiers are generated in a first-come first-served fashion. By using the `init` function, one can specify a desired order. Any new components will get their identifier as usual.
+```c++
+// Internally, the component index for `Name` will be 0, the one for `Material` will be 1, and so on.
+registry.init<Name, Material, Mesh>();
+```
+
+## Utility functions
+Some general purpose functions.
+```c++
+// Returns whether the given entity exists in the registry.
+bool exists = registry.contains(entity);
+
+// Returns whether the given entity has a `Name` component.
+bool hasName = registry.has<Name>(entity);
+```
+
+## Views
+Views are iterators over entities or components. Views can contain filters, transformations or just be plain iterators. The previously mentioned `getChildren` method actually returns a view. The most general view iterates over all entities in the registry:
+```c++
+for (auto entity : registry)
+  ...
+```
 ### General purpose views
 ```c++
 // This filter taken an iterator of the datatype you want to iterate over, in this case the set of entities. This filter only allows entities whose parent is not equal to 0, ie. every entity who has a parent.
@@ -145,7 +168,8 @@ auto entities = registry.view<Name, Material, Mesh>();
 for (auto e : entities) 
   Ref<Name> name = view.get<Name>(e);
 ```
-
+Other useful views:
+```c++
 // Like previously mentioned:
 auto children = registry.getChildren(entity);
 
