@@ -51,13 +51,15 @@ The registry has a parenting system built in. Internal, entities are stored as a
 // Returns the parent of the entity. 
 auto parent = registry.getParent(entity);
 
-// Returns the entity identifier of the entity. In case of an `entity_type`, this function is the identity function.
+// Returns the entity identifier of the entity. 
+// In case of an `entity_type`, this function is the identity function.
 auto self = registry.getSelf(entity);
 
 // Sets the parent of the entity to the given identifier. Returns whether the action was successful.
 bool success = registry.setParent(entity, parent);
 
-// This returns an iterator which iterates over all entities, and skips every entity whose parent is not equal to the entity.
+// This returns an iterator which iterates over all entities, 
+// and skips every entity whose parent is not equal to the entity.
 auto iterator = registry.getChildren(entity);
 ```
 
@@ -75,7 +77,7 @@ struct Name : RefCountable {
 // Creates a new component of type `Name` using the supplied parameters and adds it to the entity
 Ref<Name> component = registry.add<Name>(entity, "Leonardo da Vinci");
 
-// Removes the component of type `Name` from the given entity, returns whether the erasure was successful
+// Removes the component of type `Name` from the given entity, returns whether the erasure was successful.
 bool removed = registry.remove<Name>(entity);
 ```
 
@@ -85,10 +87,12 @@ There are multiple ways to get components, this are ways to get a single compone
 // Gets a `Ref` of the `Name` component of the entity.
 Ref<Name> name = registry.get<Name>(entity);
 
-// Gets a `Ref` of the `Name` component of the entity. If no such component is found, a new one is created and returned.
+// Gets a `Ref` of the `Name` component of the entity. 
+// If no such component is found, a new one is created and returned.
 Ref<Name> name = registy.getOrAdd<Name>(entity, "Vincent van Gogh");
 
-// Gets a **copy** of the `Name` component of the entity. If no such component is found, the default value is returned instead.
+// Gets a **copy** of the `Name` component of the entity. 
+// If no such component is found, the default value is returned instead.
 Name name = registry.getOr<Name>(entity, "Che Guevara");
 ```
 
@@ -129,7 +133,8 @@ for (auto entity : registry)
 ```
 ### General purpose views
 ```c++
-// This filter taken an iterator of the datatype you want to iterate over, in this case the set of entities. This filter only allows entities whose parent is not equal to 0, ie. every entity who has a parent.
+// This filter taken an iterator of the datatype you want to iterate over, in this case the set of entities. 
+// This filter only allows entities whose parent is not equal to 0, ie. every entity who has a parent.
 auto parentFilter = [&registry] (const Registry64::entity_set_iterator& iterator) { 
   return registry.getParent(*iterator) != 0;
 };
@@ -137,7 +142,8 @@ auto parentFilter = [&registry] (const Registry64::entity_set_iterator& iterator
 // A view iterator over the non-leaf entities.
 auto view = registry.filter(parentFilter);
 
-// This transform is called when the view iterator is dereferenced and transforms the iterator of the datatype you want to iterate over, into a type of your choice. This transform returns the parent of the entity you are iterating over.
+// This transform is called when the view iterator is dereferenced and transforms the container iterator
+// into a type of your choice. This transform returns the parent of the entity you are iterating over.
 auto parentTransform = [&registry] (const Registry64::entity_set_iterator& iterator) {
   return registry.getParent(*iterator);
 };
@@ -173,6 +179,8 @@ Other useful views:
 // Like previously mentioned:
 auto children = registry.getChildren(entity);
 
-// This view iterates over all components of a given entity. Dereferencing the iterator results in a pair containing the component index and a `Ref` to a `RefCountable`. Casting from a `Ref<RefCountable>`to the desired component is done using an `intrusive_cast`.
+// This view iterates over all components of a given entity. 
+// Dereferencing the iterator results in a pair containing the component index and a `Ref` to a `RefCountable`.
+// Casting from a `Ref<RefCountable>`to the desired component is done using an `intrusive_cast`.
 auto componentIterator = getComponents(entity);
 ```
