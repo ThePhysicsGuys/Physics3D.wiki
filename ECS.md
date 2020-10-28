@@ -1,4 +1,4 @@
-The [application](https://github.com/ThePhysicsGuys/Physics3D/tree/master/application) makes use of an Entity Component System (ECS) to manage the objects within the scene. In an ECS, every object is represented as an entity. Every entity consists of zero or more components, which contains state or data. Components can be added, deleted and mutated at runtime. 
+The [application](https://github.com/ThePhysicsGuys/Physics3D/tree/master/application) makes use of an Entity Component System (ECS) to manage the objects within the scene. In an ECS, every object is represented as an entity. Every entity consists of zero or more components, which contain state or data. Components can be added, deleted and mutated at runtime. 
 
 # Registry
 The [registry](https://github.com/ThePhysicsGuys/Physics3D/blob/master/engine/ecs/registry.h) is our implementation of an ECS. In the registry, entities are represented as numbers according to the corresponding `registry traits`. Registry traits are identified with a unique template parameter and contain information on the type of number used to representent entities (e.g. `long` or `char`). The registry is desiged to be the one and only interface to interact with entities. Therefore only the registry can create and destroy entities, only the registry can add, remove and get components.
@@ -96,7 +96,7 @@ Ref<Name> name = registy.getOrAdd<Name>(entity, "Vincent van Gogh");
 Name name = registry.getOr<Name>(entity, "Che Guevara");
 ```
 
-### Component idices
+### Component indices
 Every component has a unique identifier which is used to internally index datastructures. The following functions are used to get this index and the name of the component corresponding to that index
 ```c++
 // Returns the index of the `Name` component.
