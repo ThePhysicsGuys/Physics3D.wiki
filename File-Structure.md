@@ -111,8 +111,8 @@ External Forces          | ExternalForce[externalForceCount] | /
 Age of world             | uint64_t                          | 8
 Shared File Header       | *                                 | /
 number of Physicals      | uint64_t                          | 8
-physicals                | MotorizedPhysical[PhysicalCount]  | sum(MotorizedPhysicalSize)
 number of terrain Parts  | uint64_t                          | 8
+physicals                | MotorizedPhysical[PhysicalCount]  | sum(MotorizedPhysicalSize)
 terrain Parts            | PartWithCFrame[TerrainPartCount]  | TerrainPartCount * PartWithCFrameSize
 
 ### ExternalForce
